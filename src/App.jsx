@@ -1,11 +1,20 @@
 import { useState, useEffect, useMemo } from "react";
 
 function FeedCalculator() {
-  const [firstDayFeed, setFirstDayFeed] = useState(() => Number(localStorage.getItem("firstDayFeed")) || 0);
-  const [totalDays, setTotalDays] = useState(() => Number(localStorage.getItem("totalDays")) || 0);
-  const [totalFeed, setTotalFeed] = useState(() => Number(localStorage.getItem("totalFeed")) || 0);
-  const [inputType, setInputType] = useState(() => localStorage.getItem("inputType") || "");
+  const [firstDayFeed, setFirstDayFeed] = useState(
+    () => localStorage.getItem("firstDayFeed") || ""
+  );
+  const [totalDays, setTotalDays] = useState(
+    () => localStorage.getItem("totalDays") || ""
+  );
+  const [totalFeed, setTotalFeed] = useState(
+    () => localStorage.getItem("totalFeed") || ""
+  );
+  const [inputType, setInputType] = useState(
+    () => localStorage.getItem("inputType") || ""
+  );
 
+  // persist values
   useEffect(() => {
     localStorage.setItem("firstDayFeed", firstDayFeed);
     localStorage.setItem("totalDays", totalDays);
@@ -14,13 +23,23 @@ function FeedCalculator() {
   }, [firstDayFeed, totalDays, totalFeed, inputType]);
 
   function calculateTotalValue() {
-    if (firstDayFeed <= 0 || totalDays <= 0) return;
-    // Simple AP formula for daily increasing feed (if that’s your intent)
-    const totalFeeds = (totalDays / 2) * (2 * firstDayFeed + (totalDays - 1) * firstDayFeed);
-    setTotalFeed(totalFeeds);
+    const feed = parseFloat(firstDayFeed);
+    const days = parseInt(totalDays);
+
+    if (!feed || !days) {
+      setTotalFeed("");
+      return;
+    }
+
+    // simple progression formula
+    const totalFeeds = (days / 2) * (2 * feed + (days - 1) * feed);
+    setTotalFeed(totalFeeds.toFixed(2));
   }
 
-  const totalBags = inputType === "Kg" ? (totalFeed / 50).toFixed(2) : totalFeed;
+  const totalBags =
+    inputType === "Kg" && totalFeed
+      ? (totalFeed / 50).toFixed(2)
+      : "";
 
   return (
     <div className="p-6">
@@ -33,18 +52,18 @@ function FeedCalculator() {
           type="number"
           min="0"
           value={firstDayFeed}
-          placeholder="First Day Feed"
+          placeholder="First Day Feed (Kg)"
           className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400"
-          onChange={(e) => setFirstDayFeed(parseFloat(e.target.value) || 0)}
+          onChange={(e) => setFirstDayFeed(e.target.value)}
         />
 
         <input
           type="number"
           min="0"
           value={totalDays}
-          placeholder="Total Days"
+          placeholder="No. of Days"
           className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400"
-          onChange={(e) => setTotalDays(parseInt(e.target.value) || 0)}
+          onChange={(e) => setTotalDays(e.target.value)}
         />
 
         <select
@@ -53,7 +72,7 @@ function FeedCalculator() {
           className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400"
         >
           <option value="">Choose Unit</option>
-          <option value="Bag">Bag</option>
+          <option value="Bag">Bags</option>
           <option value="Kg">Kg</option>
         </select>
 
@@ -65,19 +84,24 @@ function FeedCalculator() {
         </button>
       </div>
 
-      <div className="mt-6 p-4 bg-gray-100 rounded-lg text-center">
-        <p className="text-lg font-medium text-gray-700">
-          Total Feed:{" "}
-          <span className="font-bold text-blue-600">{totalFeed || 0}</span>{" "}
-          {inputType === "Kg" ? "Kg" : "Bags"}
-        </p>
-        {inputType === "Kg" && (
-          <p className="text-md text-gray-600 mt-2">
-            Equivalent Bags:{" "}
-            <span className="font-semibold text-indigo-600">{totalBags || 0}</span>
+      {totalFeed && (
+        <div className="mt-6 p-4 bg-gray-100 rounded-lg text-center">
+          <p className="text-lg font-medium text-gray-700">
+            Total Feed:{" "}
+            <span className="font-bold text-blue-600">{totalFeed}</span>{" "}
+            {inputType}
           </p>
-        )}
-      </div>
+
+          {inputType === "Kg" && (
+            <p className="text-md text-gray-600 mt-2">
+              Equivalent Bags:{" "}
+              <span className="font-semibold text-indigo-600">
+                {totalBags}
+              </span>
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
